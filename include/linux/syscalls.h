@@ -947,6 +947,7 @@ asmlinkage long sys_cachestat(unsigned int fd,
 		struct cachestat_range __user *cstat_range,
 		struct cachestat __user *cstat, unsigned int flags);
 asmlinkage long sys_map_shadow_stack(unsigned long addr, unsigned long size, unsigned int flags);
+asmlinkage long sys_process_stat(struct process_stats __user *stats, unsigned int pid);
 
 /*
  * Architecture-specific system calls

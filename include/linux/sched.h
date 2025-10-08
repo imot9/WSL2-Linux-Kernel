@@ -352,6 +352,14 @@ struct vtime {
 	u64			gtime;
 };
 
+struct process_stats {
+  unsigned long minor_faults;
+  unsigned long major_faults;
+  unsigned long num_threads;
+  unsigned long ctxt_swtch_vol;
+  unsigned long ctxt_swtch_invol;
+};
+
 /*
  * Utilization clamp constraints.
  * @UCLAMP_MIN:	Minimum utilization

@@ -2848,6 +2848,41 @@ SYSCALL_DEFINE1(sysinfo, struct sysinfo __user *, info)
 	return 0;
 }
 
+SYSCALL_DEFINE2(process_stat, struct process_stats __user *, stats, unsigned int, pid)
+{
+  struct task_struct *tsk;
+  struct process_stats kstats; 
+
+  /*
+   * RCU lock needed to acquire for the PID hash table
+   * pid_hash maps PID numbers to task_struct pointers
+   * RCU: Read-Copy-Update
+   */
+  rcu_read_lock();
+  tsk = find_task_by_vpid(pid);
+  if (!tsk) {
+    rcu_read_unlock();
+    return -ESRCH;
+  }
+
+  get_task_struct(tsk);
+  rcu_read_unlock();
+
+  kstats.minor_faults = tsk->min_flt;         // access memory that exists in ram, but isnt mapped in the process's page table
+  kstats.major_faults = tsk->maj_flt;         // access memory that does not exists in ram, must be fetched from disk
+  kstats.ctxt_swtch_vol = tsk->nvcsw;         // process voluntarily gave up cpu (sleep(), wait(), lock/mutex, ...)
+  kstats.ctxt_swtch_invol = tsk->nivcsw;      // process was focibly preempted (time quantum, higher priority process, shceduler, ...)
+  kstats.num_threads = get_nr_threads(tsk);
+
+  put_task_struct(tsk);
+
+  if (copy_to_user(stats, &kstats, sizeof(kstats)))
+    return -EFAULT;
+
+  return 0;
+}
+
+
 #ifdef CONFIG_COMPAT
 struct compat_sysinfo {
 	s32 uptime;
