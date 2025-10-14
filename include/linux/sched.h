@@ -358,6 +358,12 @@ struct process_stats {
   unsigned long num_threads;
   unsigned long ctxt_swtch_vol;
   unsigned long ctxt_swtch_invol;
+
+  // scheduling information
+  int policy;
+  int priority;
+  unsigned long runtime;
+  int cpu;
 };
 
 /*

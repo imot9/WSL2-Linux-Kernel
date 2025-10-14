@@ -2852,6 +2852,7 @@ SYSCALL_DEFINE2(process_stat, struct process_stats __user *, stats, unsigned int
 {
   struct task_struct *tsk;
   struct process_stats kstats; 
+  u64 utime, stime;
 
   /*
    * RCU lock needed to acquire for the PID hash table
@@ -2873,6 +2874,12 @@ SYSCALL_DEFINE2(process_stat, struct process_stats __user *, stats, unsigned int
   kstats.ctxt_swtch_vol = tsk->nvcsw;         // process voluntarily gave up cpu (sleep(), wait(), lock/mutex, ...)
   kstats.ctxt_swtch_invol = tsk->nivcsw;      // process was focibly preempted (time quantum, higher priority process, shceduler, ...)
   kstats.num_threads = get_nr_threads(tsk);
+  
+  kstats.policy = tsk->policy;
+  kstats.priority = task_nice(tsk);
+  task_cputime_adjusted(tsk, &utime, &stime);
+  kstats.runtime = utime + stime;
+  kstats.cpu = task_cpu(tsk);
 
   put_task_struct(tsk);
 
